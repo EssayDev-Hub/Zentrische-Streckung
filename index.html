@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zentrische Streckung | Interaktive Lernplattform</title>
+    <style>
+        /* ===== INSANE LIGHT THEME - $1000 WORTH ===== */
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --light-2: #e9ecef;
+            --light-3: #dee2e6;
+            --dark: #212529;
+            --dark-2: #343a40;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.12);
+            --border-radius: 16px;
+            --border-radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            --gradient-light: linear-gradient(135deg, #4895ef 0%, #4cc9f0 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #fefefe;
+            background-image: radial-gradient(#e9ecef 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* ===== TYPOGRAPHY ===== */
+        h1, h2, h3, h4 {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            color: var(--secondary);
+            border-bottom: 3px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-top: 2.5rem;
+        }
+        
+        h3 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-top: 2rem;
+        }
+        
+        h4 {
+            font-size: 1.4rem;
+            color: var(--dark-2);
+        }
+        
+        p {
+            margin-bottom: 1.2rem;
+            font-size: 1.1rem;
+        }
+        
+        /* ===== HEADER ===== */
+        header {
+            padding: 2.5rem 0;
+            background: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--light-3);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--dark-2);
+            font-weight: 500;
+        }
+        
+        /* ===== SECTIONS ===== */
+        section {
+            padding: 3.5rem 0;
+            border-bottom: 1px solid var(--light-3);
+        }
+        
+        section:last-of-type {
+            border-bottom: none;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border: 1px solid var(--light-3);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+        }
+        
+        /* ===== CANVAS ===== */
+        .canvas-container {
+            position: relative;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        #coordinateCanvas {
+            width: 100%;
+            height: 500px;
+            background-color: #fefefe;
+            border: 2px solid var(--light-3);
+            border-radius: var(--border-radius-sm);
+            display: block;
+            cursor: crosshair;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .control-group {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-sm);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .control-group h4 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        
+        input, select, button {
+            padding: 12px 16px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--light-3);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus, button:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        button {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        button.secondary {
+            background: var(--light-2);
+            color: var(--dark);
+        }
+        
+        /* ===== TASKS ===== */
+        .difficulty-tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-tag {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .difficulty-tag.active {
+            transform: scale(1.05);
+        }
+        
+        .difficulty-tag.easy {
+            background-color: rgba(76, 201, 240, 0.15);
+            color: #0a9396;
+            border: 2px solid #4cc9f0;
+        }
+        
+        .difficulty-tag.medium {
+            background-color: rgba(248, 150, 30, 0.15);
+            color: #ca6702;
+            border: 2px solid #f8961e;
+        }
+        
+        .difficulty-tag.hard {
+            background-color: rgba(230, 57, 70, 0.15);
+            color: #ae2012;
+            border: 2px solid #e63946;
+        }
+        
+        .difficulty-tag.brutal {
+            background-color: rgba(58, 12, 163, 0.15);
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+        }
+        
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .task {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border-top: 4px solid;
+            transition: var(--transition);
+        }
+        
+        .task:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .task.easy { border-color: #4cc9f0; }
+        .task.medium { border-color: #f8961e; }
+        .task.hard { border-color: #e63946; }
+        .task.brutal { border-color: var(--secondary); }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .task-id {
+            font-weight: 700;
+            color: var(--dark-2);
+            font-size: 0.9rem;
+        }
+        
+        .task-content {
+            margin-bottom: 1.5rem;
+        }
+        
+        .solution {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .solution.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ===== HIGHLIGHT BOXES ===== */
+        .highlight-box {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 5px solid;
+            position: relative;
+        }
+        
+        .highlight-box.definition {
+            border-left-color: var(--primary);
+            background: linear-gradient(to right, rgba(67, 97, 238, 0.05), rgba(67, 97, 238, 0.02));
+        }
+        
+        .highlight-box.important {
+            border-left-color: var(--accent);
+            background: linear-gradient(to right, rgba(247, 37, 133, 0.05), rgba(247, 37, 133, 0.02));
+        }
+        
+        .highlight-box.tip {
+            border-left-color: var(--success);
+            background: linear-gradient(to right, rgba(76, 201, 240, 0.05), rgba(76, 201, 240, 0.02));
+        }
+        
+        .highlight-box.example {
+            border-left-color: var(--warning);
+            background: linear-gradient(to right, rgba(248, 150, 30, 0.05), rgba(248, 150, 30, 0.02));
+        }
+        
+        .highlight-box h4 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* ===== REAL-LIFE EXAMPLES ===== */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .example-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .example-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .example-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* ===== QUIZ ===== */
+        .quiz-container {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .quiz-question {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .quiz-option {
+            padding: 1rem;
+            border: 2px solid var(--light-3);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .quiz-option:hover {
+            background: var(--light);
+        }
+        
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+        
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(76, 201, 240, 0.1);
+        }
+        
+        .quiz-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(230, 57, 70, 0.1);
+        }
+        
+        /* ===== STEP-BY-STEP GUIDE ===== */
+        .step-by-step {
+            counter-reset: step-counter;
+            margin: 2rem 0;
+        }
+        
+        .step {
+            position: relative;
+            padding-left: 3.5rem;
+            margin-bottom: 1.5rem;
+            min-height: 60px;
+        }
+        
+        .step:before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            h3 { font-size: 1.5rem; }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ===== ANIMATIONS ===== */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* ===== UTILITIES ===== */
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 1rem; }
+        .mt-2 { margin-top: 2rem; }
+        .mt-3 { margin-top: 3rem; }
+        .mb-1 { margin-bottom: 1rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        .mb-3 { margin-bottom: 3rem; }
+        .d-flex { display: flex; }
+        .align-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 1rem; }
+        .gap-2 { gap: 2rem; }
+        
+        .math {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-style: italic;
+            background: var(--light);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .color-original { color: #4361ee; }
+        .color-image { color: #f72585; }
+        .color-center { color: #3a0ca3; }
+        
+        .legend {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">Z</div>
+                    <div>
+                        <h1>Zentrische Streckung</h1>
+                        <p class="tagline">Interaktive Lernplattform für den Mathematikunterricht</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <p>Präsentations-Level: <strong>Endboss</strong> 🏆</p>
+                    <p>Für die 9b BHS Klasse & Sekundarstufe I</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Theoretische Erklärung - FÜR 14-JÄHRIGE VERSTÄNDLICH -->
+    <section id="theorie">
+        <div class="container">
+            <h2>Theoretische Erklärung - Einfach erklärt! 🧠</h2>
+            
+            <div class="card">
+                <h3>Was ist eine zentrische Streckung? 🤔</h3>
+                <p>Stell dir vor, du hast ein Foto auf deinem Handy und machst es mit zwei Fingern größer oder kleiner. Du "zoomst" rein oder raus. Genau das ist eine <strong>zentrische Streckung</strong> - nur in der Mathematik!</p>
+                <p>Bei einer zentrischen Streckung nimmst du eine Figur (z.B. ein Dreieck) und machst sie von einem bestimmten Punkt aus größer oder kleiner. Dieser Punkt heißt <strong>Streckzentrum Z</strong>.</p>
+                
+                <div class="highlight-box definition">
+                    <h4>📚 Mathematisch korrekte Definition</h4>
+                    <p><strong>Eine zentrische Streckung ist eine Abbildung der Ebene auf sich selbst, bei der:</strong></p>
+                    <ol>
+                        <li>Ein Punkt Z (Streckzentrum) fest bleibt</li>
+                        <li>Jeder Punkt P auf einen Punkt P' abgebildet wird, der auf der Geraden durch Z und P liegt</li>
+                        <li>Für den Abstand gilt: |ZP'| = |k| · |ZP| (k = Streckfaktor)</li>
+                        <li>Für k > 0 liegen P und P' auf derselben Seite von Z, für k < 0 auf entgegengesetzten Seiten</li>
+                    </ol>
+                </div>
+                
+                <h3>Was bedeutet k < 0? 🔄</h3>
+                <p>Wenn der Streckfaktor k negativ ist (z.B. k = -2), passieren <strong>zwei Dinge gleichzeitig</strong>:</p>
+                <ol>
+                    <li><strong>Streckung:</strong> Die Figur wird um den Faktor |k| vergrößert/verkleinert (hier: 2× größer)</li>
+                    <li><strong>Punktspiegelung:</strong> Die Figur wird am Streckzentrum Z gespiegelt</li>
+                </ol>
+                <p class="mt-1"><strong>Merke:</strong> k = -1 ist eine reine Punktspiegelung an Z (ohne Größenänderung)!</p>
+                
+                <div class="highlight-box important">
+                    <h4>⚠️ WICHTIG: Punktspiegelung vs. Achsenspiegelung</h4>
+                    <p><strong>Punktspiegelung:</strong> Spiegelung an einem Punkt Z (wie bei k = -1)</p>
+                    <p><strong>Achsenspiegelung:</strong> Spiegelung an einer Geraden (kommt bei zentrischer Streckung NICHT vor!)</p>
+                    <p class="mt-1">Bei negativem k haben wir also immer eine <strong>Punktspiegelung am Streckzentrum Z</strong>!</p>
+                </div>
+                
+                <h3>Wie funktioniert das genau? 🔍</h3>
+                
+                <div class="step-by-step">
+                    <div class="step">
+                        <h4>Schritt 1: Das Streckzentrum Z wählen</h4>
+                        <p>Das ist wie der "Zoom-Punkt" auf deinem Handy. Alle Punkte werden von diesem Punkt aus gestreckt. Z ist immer ein Fixpunkt (bleibt an derselben Stelle).</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>Schritt 2: Den Streckfaktor k bestimmen</h4>
+                        <p><strong>k = 2</strong> bedeutet: Alles wird doppelt so groß (Vergrößerung)<br>
+                        <strong>k = 0,5</strong> bedeutet: Alles wird halb so groß (Verkleinerung)<br>
+                        <strong>k = -1</strong> bedeutet: Punktspiegelung an Z (gleiche Größe, gespiegelt)<br>
+                        <strong>k = -2</strong> bedeutet: Doppelt so groß UND punktgespiegelt</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>Schritt 3: Die Punkte übertragen</h4>
+                        <p>Für jeden Punkt P der Figur: 
+                        <ul>
+                            <li>Zeichne die Gerade durch Z und P</li>
+                            <li>Miss den Abstand |ZP|</li>
+                            <li>Trage auf der Geraden von Z aus den Abstand |k| · |ZP| ab</li>
+                            <li><strong>Für k > 0:</strong> auf derselben Seite wie P</li>
+                            <li><strong>Für k < 0:</strong> auf der gegenüberliegenden Seite von P</li>
+                        </ul>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box example">
+                    <h4>🍕 Pizza-Beispiel</h4>
+                    <p>Stell dir vor, du hast eine Mini-Pizza (Originalfigur) und willst eine Familien-Pizza (Bildfigur) daraus machen. Das Pizzastück in der Mitte bleibt fix (das ist Z). Von diesem Mittelpunkt aus wird alles größer: Die Salami-Stücke, der Käse, der Teig - alles wird gleichmäßig vergrößert. Das ist eine zentrische Streckung mit k > 1.</p>
+                    <p class="mt-1"><strong>Und wenn k = -1?</strong> Dann würdest du die Pizza umdrehen (punktspiegeln), aber sie bliebe gleich groß!</p>
+                </div>
+                
+                <h3>Die wichtigsten Elemente</h3>
+                <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                    <div class="control-group">
+                        <h4 class="color-center">Streckzentrum (Z)</h4>
+                        <p>Der "Zoom-Punkt". Wenn du auf TikTok ein Video vergrößerst, ist dein Finger der Punkt, von dem aus gezoomt wird. Genau so ist Z der Punkt, von dem aus alles gestreckt wird. Z ist immer ein Fixpunkt!</p>
+                    </div>
+                    <div class="control-group">
+                        <h4 class="color-original">Originalpunkt (P)</h4>
+                        <p>Ein Punkt der ursprünglichen Figur. Zum Beispiel eine Ecke deines Dreiecks.</p>
+                    </div>
+                    <div class="control-group">
+                        <h4 class="color-image">Bildpunkt (P')</h4>
+                        <p>Der neue Punkt nach der Streckung. Aus der Dreiecks-Ecke wird eine größere/kleinere oder gespiegelte Dreiecks-Ecke.</p>
+                    </div>
+                    <div class="control-group">
+                        <h4>Streckfaktor (k)</h4>
+                        <p>Der "Zoom-Faktor":<br>
+                        k = 2 → 2× so groß<br>
+                        k = 0,5 → halb so groß<br>
+                        k = -1 → Punktspiegelung<br>
+                        k = -2 → 2× so groß + punktgespiegelt</p>
+                    </div>
+                </div>
+                
+                <h3>Was bedeutet der Streckfaktor k? 🎚️</h3>
+                <div class="d-flex gap-2" style="flex-wrap: wrap; margin-top: 1rem;">
+                    <div class="card" style="flex: 1; min-width: 200px;">
+                        <h4>k > 1 (z.B. k = 2)</h4>
+                        <p><strong>Vergrößerung</strong><br>Wie wenn du ein Selfie vergrößerst. Alles wird größer, bleibt aber proportional.</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 200px;">
+                        <h4>0 < k < 1 (z.B. k = 0,5)</h4>
+                        <p><strong>Verkleinerung</strong><br>Wie wenn du eine Karte verkleinerst. Alles wird kleiner, aber die Form bleibt.</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 200px;">
+                        <h4>k = 1</h4>
+                        <p><strong>Identische Abbildung</strong><br>Die Figur bleibt genau gleich. Langweilig, aber wichtig zu wissen!</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 200px;">
+                        <h4>k = -1</h4>
+                        <p><strong>Punktspiegelung</strong><br>Die Figur wird am Zentrum Z gespiegelt, bleibt aber gleich groß.</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 200px;">
+                        <h4>k < 0 (k ≠ -1)</h4>
+                        <p><strong>Streckung + Punktspiegelung</strong><br>Zuerst wird gestreckt (|k|), dann am Zentrum gespiegelt.</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box important mt-2">
+                    <h4>🎯 MERKE DIR DREI PUNKTE:</h4>
+                    <p>1. <strong>Z, P und P' liegen immer auf einer Geraden</strong> - stell dir eine Schnur vor, die durch diese drei Punkte geht</p>
+                    <p>2. <strong>Der Abstand |ZP'| = |k| · |ZP|</strong> - wenn |k|=2, dann ist ZP' doppelt so lang wie ZP</p>
+                    <p>3. <strong>Bei negativem k liegt P' auf der anderen Seite von Z</strong> - das ist eine Punktspiegelung am Zentrum Z</p>
+                </div>
+                
+                <div class="highlight-box tip">
+                    <h4>🧮 Formel zum Berechnen</h4>
+                    <p>Wenn Z = (x₀|y₀) und P = (x|y), dann berechnest du P' so:</p>
+                    <p><strong>x' = x₀ + k · (x - x₀)</strong><br>
+                    <strong>y' = y₀ + k · (y - y₀)</strong></p>
+                    <p class="mt-1">Das heißt: "Vom Zentrum Z zum Punkt P, diese Strecke mit k multiplizieren, und dann vom Zentrum aus zum neuen Punkt gehen."</p>
+                </div>
+                
+                <h3>Typische Fehler - Damit du sie nicht machst! ❌</h3>
+                <div class="d-flex gap-2" style="flex-wrap: wrap; margin-top: 1rem;">
+                    <div class="card" style="flex: 1; min-width: 250px; background: rgba(230, 57, 70, 0.05);">
+                        <h4>Fehler 1: Z, P, P' nicht auf einer Geraden</h4>
+                        <p>Viele zeichnen P' irgendwohin, aber vergessen: Z, P und P' MÜSSEN auf einer Linie liegen! Sonst ist es keine zentrische Streckung.</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px; background: rgba(230, 57, 70, 0.05);">
+                        <h4>Fehler 2: Falsche Seite bei negativem k</h4>
+                        <p>k = -2? Dann liegt P' auf der anderen Seite von Z! Nicht vergessen - das ist eine Punktspiegelung!</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px; background: rgba(230, 57, 70, 0.05);">
+                        <h4>Fehler 3: Vom falschen Punkt aus messen</h4>
+                        <p>Wenn k=2, dann misst man nicht von P zu P', sondern misst |ZP| und verdoppelt diesen Abstand von Z aus!</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px; background: rgba(230, 57, 70, 0.05);">
+                        <h4>Fehler 4: Nullpunkt statt Streckzentrum</h4>
+                        <p>Manche legen den Nullpunkt (0|0) als Zentrum fest, auch wenn Z woanders liegt. Das ist falsch! Man muss immer vom tatsächlichen Streckzentrum Z messen.</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px; background: rgba(230, 57, 70, 0.05);">
+                        <h4>Fehler 5: Vorzeichen von k ignorieren</h4>
+                        <p>k = -1 ist NICHT dasselbe wie k = 1! Bei k = -1 wird punktgespiegelt, bei k = 1 passiert gar nichts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beispiele aus dem echten Leben -->
+    <section id="beispiele">
+        <div class="container">
+            <h2>Beispiele aus dem echten Leben 🌍</h2>
+            <p>Zentrische Streckungen siehst du überall - du hast sie nur noch nicht so genannt!</p>
+            
+            <div class="examples-grid">
+                <div class="example-card">
+                    <div class="example-icon">📱</div>
+                    <h4>Handy-Zoom</h4>
+                    <p>Wenn du mit zwei Fingern auf dem Bildschirm auseinanderziehst, um ein Foto zu vergrößern, machst du eine zentrische Streckung. Deine Finger sind das Streckzentrum!</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">🎬</div>
+                    <h4>Film-Projektor</h4>
+                    <p>Im Kino wird ein kleines Filmbild auf eine große Leinwand projiziert. Der Projektor ist das Streckzentrum, und k ist sehr groß (vielleicht 100 oder mehr!).</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">🗺️</div>
+                    <h4>Landkarten</h4>
+                    <p>Eine Karte im Maßstab 1:50.000 ist eine zentrische Streckung der Realität mit k = 1/50.000. Alles wird gleichmäßig verkleinert.</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">👶</div>
+                    <h4>Wachstum (fast!)</h4>
+                    <p>Wenn du ein Babyfoto von dir vergleichst: Deine Augen, Nose, Mund sind alle gewachsen - aber leider nicht genau proportional. Sonst wäre es eine perfekte zentrische Streckung!</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">📐</div>
+                    <h4>Architektur-Pläne</h4>
+                    <p>Ein Architekt zeichnet ein Haus im Maßstab 1:100. Das ist eine zentrische Streckung mit k = 0,01. Jeder Meter in echt ist 1 cm auf dem Plan.</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">🎮</div>
+                    <h4>Videospiel-Kamera</h4>
+                    <p>In Spielen wie Minecraft: Wenn du rauszoomst, siehst du mehr von der Welt. Die Kamera ist das Streckzentrum, und k wird kleiner (z.B. von 1 auf 0,5).</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">🔍</div>
+                    <h4>Lupe</h4>
+                    <p>Eine Lupe erzeugt eine zentrische Streckung mit k > 1. Der Mittelpunkt der Lupe ist das Streckzentrum Z.</p>
+                </div>
+                
+                <div class="example-card">
+                    <div class="example-icon">🪞</div>
+                    <h4>Hohlspiegel</h4>
+                    <p>Ein Hohlspiegel im Badezimmer erzeugt bei bestimmten Abständen eine zentrische Streckung (k = -1 wäre eine Punktspiegelung).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interaktive Zeichenfläche -->
+    <section id="interaktiv">
+        <div class="container">
+            <h2>Interaktive Zeichenfläche 🎨</h2>
+            <p>Hier kannst du selbst Punkte setzen und zentrische Streckungen durchführen! Probiere es aus - Learning by doing!</p>
+            
+            <div class="canvas-container">
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4361ee;"></div>
+                        <span>Originalfigur</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #f72585;"></div>
+                        <span>Bildfigur (gestreckt)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #3a0ca3;"></div>
+                        <span>Streckzentrum Z</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4cc9f0;"></div>
+                        <span>Verbindungslinien</span>
+                    </div>
+                </div>
+                
+                <canvas id="coordinateCanvas"></canvas>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <h4>Streckzentrum Z</h4>
+                        <p>Klicke auf das Koordinatensystem, um das Streckzentrum zu setzen ODER ziehe das blaue Z!</p>
+                        <div class="d-flex align-center gap-1 mt-1">
+                            <span>Z = (</span>
+                            <input type="number" id="centerX" value="0" style="width: 70px;">
+                            <span>|</span>
+                            <input type="number" id="centerY" value="0" style="width: 70px;">
+                            <span>)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4>Streckfaktor k</h4>
+                        <p>Probiere verschiedene Werte aus!</p>
+                        <div class="d-flex align-center gap-1 mt-1">
+                            <span>k =</span>
+                            <input type="number" id="factorInput" value="2" step="0.1" style="width: 80px;">
+                            <input type="range" id="factorSlider" min="-5" max="5" step="0.1" value="2" style="flex: 1;">
+                        </div>
+                        <p id="factorDescription" class="mt-1">Vergrößerung (k > 1)</p>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4>Figuren auswählen</h4>
+                        <select id="figureSelect">
+                            <option value="point">Einzelner Punkt</option>
+                            <option value="triangle">Dreieck</option>
+                            <option value="quadrilateral">Viereck</option>
+                            <option value="pentagon">Fünfeck</option>
+                            <option value="star">Stern</option>
+                            <option value="custom">Eigene Punkte setzen</option>
+                        </select>
+                        <div class="d-flex gap-1 mt-1">
+                            <button id="resetBtn" class="secondary">
+                                <span>↻</span> Zurücksetzen
+                            </button>
+                            <button id="applyBtn">
+                                <span>⚡</span> Streckung anwenden
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="highlight-box tip">
+                <h4>💡 Experimentier-Aufgaben:</h4>
+                <p>1. Setze Z in die Mitte und k=2. Was passiert?<br>
+                2. Setze Z AUßERHALB der Figur und k=0,5. Beobachte!<br>
+                3. Probiere k=-1 aus (reine Punktspiegelung!)<br>
+                4. Ziehe Z mitten in die Figur und ändere k langsam von -3 bis 3<br>
+                5. Probiere k=0 aus - was passiert?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Aufgaben -->
+    <section id="aufgaben">
+        <div class="container">
+            <h2>Aufgaben zur zentrischen Streckung 📚</h2>
+            <p>Wähle eine Schwierigkeitsstufe und löse die Aufgaben. Die Lösungen kannst du ein- und ausblenden.</p>
+            
+            <div class="difficulty-tags">
+                <div class="difficulty-tag easy active" data-difficulty="easy">🟢 Leicht (Klasse 9)</div>
+                <div class="difficulty-tag medium" data-difficulty="medium">🟡 Mittel (Klasse 9/10)</div>
+                <div class="difficulty-tag hard" data-difficulty="hard">🔴 Schwer (Klasse 10)</div>
+                <div class="difficulty-tag brutal" data-difficulty="brutal">💀 Brutal (Für Profis)</div>
+            </div>
+            
+            <div class="tasks-grid" id="tasksContainer">
+                <!-- Tasks will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz">
+        <div class="container">
+            <h2>Mini-Quiz: Teste dein Wissen! 🧠</h2>
+            <p>Beantworte die folgenden Fragen zur zentrischen Streckung.</p>
+            
+            <div class="quiz-container" id="quizContainer">
+                <!-- Quiz questions will be generated by JavaScript -->
+            </div>
+            
+            <div class="text-center mt-3">
+                <button id="checkQuizBtn" style="padding: 15px 30px;">
+                    <span>📊</span> Quiz auswerten
+                </button>
+                <p id="quizResult" class="mt-2"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Zusammenfassung -->
+    <section id="zusammenfassung">
+        <div class="container">
+            <h2>Zusammenfassung & Merksätze 🎓</h2>
+            
+            <div class="card">
+                <h3>Das Wichtigste in Kürze - Für die Klassenarbeit!</h3>
+                
+                <div class="highlight-box definition">
+                    <h4>🎯 Zentrische Streckung - Merksatz für die Prüfung</h4>
+                    <p>Eine zentrische Streckung mit Zentrum Z und Faktor k bildet jeden Punkt P auf P' ab:</p>
+                    <div class="d-flex align-center justify-between" style="flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <p><strong>1. Geradenbedingung:</strong><br>Z, P, P' liegen auf einer Geraden</p>
+                        </div>
+                        <div>
+                            <p><strong>2. Abstandsbed.:</strong><br>|ZP'| = |k| · |ZP|</p>
+                        </div>
+                        <div>
+                            <p><strong>3. Seitenbed.:</strong><br>k > 0: gleiche Seite von Z<br>k < 0: andere Seite von Z (Punktspiegelung)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="highlight-box important">
+                    <h4>📈 Streckfaktor k - Die wichtigsten Fälle</h4>
+                    <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <p><strong>k > 1:</strong> Vergrößerung</p>
+                            <p><strong>Beispiel:</strong> k = 3 → alles 3× so groß</p>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <p><strong>0 < k < 1:</strong> Verkleinerung</p>
+                            <p><strong>Beispiel:</strong> k = 0,25 → alles ¼ so groß</p>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <p><strong>k = -1:</strong> Punktspiegelung</p>
+                            <p><strong>Beispiel:</strong> reine Spiegelung am Zentrum, gleiche Größe</p>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <p><strong>k < 0 (k ≠ -1):</strong> Streckung + Punktspiegelung</p>
+                            <p><strong>Beispiel:</strong> k = -2 → 2× so groß + punktgespiegelt</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="highlight-box tip">
+                    <h4>🧮 Formel für die Klassenarbeit</h4>
+                    <p>Wenn Z = (x₀|y₀) und P = (x|y), dann:</p>
+                    <div class="d-flex align-center justify-between" style="flex-wrap: wrap; gap: 1rem; background: white; padding: 1rem; border-radius: 8px;">
+                        <div class="text-center">
+                            <p><strong>x' = x₀ + k · (x - x₀)</strong></p>
+                            <p style="font-size: 0.9rem;">x-Koordinate von P'</p>
+                        </div>
+                        <div class="text-center">
+                            <p><strong>y' = y₀ + k · (y - y₀)</strong></p>
+                            <p style="font-size: 0.9rem;">y-Koordinate von P'</p>
+                        </div>
+                    </div>
+                    <p class="mt-1"><strong>Einfacher merken:</strong> "Vom Zentrum zum Punkt, mal k, zurück zum Zentrum"</p>
+                </div>
+                
+                <h3 class="mt-3">Was wird in der Prüfung gefragt? 📝</h3>
+                <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                    <div class="card" style="flex: 1; min-width: 250px;">
+                        <h4>Aufgabentyp 1: Zeichnen</h4>
+                        <p>"Strecke das Dreieck ABC mit Z(2|3) und k=1,5"<br>→ Tipp: Zuerst Geraden durch Z und Eckpunkte zeichnen!</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px;">
+                        <h4>Aufgabentyp 2: Berechnen</h4>
+                        <p>"Berechne die Koordinaten von P' bei Z(1|2), P(4|5), k=3"<br>→ Formel anwenden: x' = 1 + 3·(4-1) = 10</p>
+                    </div>
+                    <div class="card" style="flex: 1; min-width: 250px;">
+                        <h4>Aufgabentyp 3: Begründen</h4>
+                        <p>"Begründe, ob die Figuren durch zentrische Streckung auseinander hervorgehen"<br>→ Prüfe: Liegen entsprechende Punkte auf Geraden durch ein mögliches Z?</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box important mt-2">
+                    <h4>⚠️ Achtung - Häufige Fehlerquellen</h4>
+                    <p><strong>1. Zeichnen:</strong> Vergessen, dass Z, P, P' auf einer Linie liegen müssen</p>
+                    <p><strong>2. Vorzeichen:</strong> Bei negativem k P' auf falsche Seite von Z setzen (vergessen, dass es eine Punktspiegelung ist)</p>
+                    <p><strong>3. Abstand:</strong> Von P statt von Z aus messen - immer von Z aus messen!</p>
+                    <p><strong>4. Formel:</strong> Vergessen, dass (x - x₀) und nicht (x + x₀) gerechnet wird</p>
+                    <p><strong>5. Nullpunkt:</strong> Vom Ursprung (0|0) statt vom tatsächlichen Zentrum Z messen</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <h3>Du bist jetzt bereit! 🚀</h3>
+                <p>Mit diesem Wissen meisterst du jede Aufgabe zur zentrischen Streckung in der 9b BHS Klasse!</p>
+                <p class="mt-2">Viel Erfolg bei der nächsten Mathe-Arbeit! Du schaffst das! 💪</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3 style="color: white;">Zentrische Streckung</h3>
+                    <p>Interaktive Lernplattform für den Mathematikunterricht</p>
+                    <p class="mt-1">Speziell für die 9b BHS Klasse entwickelt</p>
+                </div>
+                <div>
+                    <p>Präsentations-Level: <strong>Endboss</strong> 🏆</p>
+                    <p>Mit Liebe für Mathe gemacht ❤️</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2026 WrittenEssay. Alle Rechte vorbehalten.</p>
+                <p>Erstellt für Schülerinnen und Schüler der 9b BHS Klasse</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== GLOBALE VARIABLEN =====
+        let canvas, ctx;
+        let center = {x: 0, y: 0};
+        let points = [];
+        let transformedPoints = [];
+        let currentFactor = 2;
+        let isDraggingCenter = false;
+        let isSettingCustomPoints = false;
+        let currentFigure = 'triangle';
+        
+        // Quiz-Fragen erweitert
+        const quizQuestions = [
+            {
+                question: 'Welche Aussage ist richtig? Bei einer zentrischen Streckung...',
+                options: [
+                    'bleiben alle Längen gleich',
+                    'ändern sich alle Winkel',
+                    'liegen Z, P und P\' auf einer Geraden',
+                    'ist das Streckzentrum immer der Ursprung'
+                ],
+                correct: 2
+            },
+            {
+                question: 'Was bedeutet ein Streckfaktor k = -2?',
+                options: [
+                    'Verkleinerung um Faktor 2',
+                    'Vergrößerung um Faktor 2',
+                    'Spiegelung am Ursprung',
+                    'Vergrößerung um Faktor 2 mit Punktspiegelung am Zentrum Z'
+                ],
+                correct: 3
+            },
+            {
+                question: 'Für welche Streckfaktoren wird die Figur verkleinert?',
+                options: [
+                    'k > 1',
+                    '0 < k < 1',
+                    'k < 0',
+                    'k = 1'
+                ],
+                correct: 1
+            },
+            {
+                question: 'Z(1|2), P(3|5), k = 3. Wie lautet P\'?',
+                options: [
+                    '(7|11)',
+                    '(5|8)',
+                    '(9|14)',
+                    '(4|7)'
+                ],
+                correct: 0
+            },
+            {
+                question: 'Was ist kein Fixpunkt einer zentrischen Streckung mit k ≠ 1?',
+                options: [
+                    'Das Streckzentrum Z',
+                    'Der Ursprung (0|0)',
+                    'Alle Punkte auf der x-Achse',
+                    'Nur das Streckzentrum Z ist Fixpunkt'
+                ],
+                correct: 3
+            },
+            {
+                question: 'Wenn k = 0,5, dann wird die Figur...',
+                options: [
+                    'verdoppelt',
+                    'halbiert',
+                    'gespiegelt',
+                    'verschoben'
+                ],
+                correct: 1
+            },
+            {
+                question: 'Z(0|0), P(4|0), P\'(2|0). Wie groß ist k?',
+                options: [
+                    '0,5',
+                    '2',
+                    '-0,5',
+                    '-2'
+                ],
+                correct: 0
+            },
+            {
+                question: 'Welche Eigenschaft bleibt bei zentrischer Streckung NICHT erhalten?',
+                options: [
+                    'Form (Winkel)',
+                    'Längenverhältnisse',
+                    'Absolute Größe',
+                    'Parallelität'
+                ],
+                correct: 2
+            },
+            {
+                question: 'Was ist der Unterschied zwischen k = -1 und k = 1?',
+                options: [
+                    'Bei k = -1 wird gespiegelt, bei k = 1 nicht',
+                    'Bei k = 1 wird vergrößert, bei k = -1 verkleinert',
+                    'Es gibt keinen Unterschied',
+                    'Bei k = -1 ändern sich die Winkel'
+                ],
+                correct: 0
+            },
+            {
+                question: 'Warum ist es ein Fehler, vom Ursprung statt vom Streckzentrum Z zu messen?',
+                options: [
+                    'Weil der Ursprung immer bei (0|0) liegt',
+                    'Weil das Streckzentrum Z der Fixpunkt ist, nicht der Ursprung',
+                    'Weil der Ursprung keine Bedeutung hat',
+                    'Weil man dann negative Koordinaten bekommt'
+                ],
+                correct: 1
+            },
+            {
+                question: 'Was passiert bei k = 0?',
+                options: [
+                    'Die Figur bleibt unverändert',
+                    'Die Figur verschwindet',
+                    'Alle Punkte fallen ins Streckzentrum Z',
+                    'Die Figur wird ins Unendliche gestreckt'
+                ],
+                correct: 2
+            },
+            {
+                question: 'Welcher Streckfaktor erzeugt eine Punktspiegelung ohne Größenänderung?',
+                options: [
+                    'k = 0',
+                    'k = 1',
+                    'k = -1',
+                    'k = 2'
+                ],
+                correct: 2
+            },
+            {
+                question: 'Bei welchem Streckfaktor wird die Fläche einer Figur vervierfacht?',
+                options: [
+                    'k = 2',
+                    'k = 4',
+                    'k = -2',
+                    'k = 1'
+                ],
+                correct: 0
+            },
+            {
+                question: 'Was ist KEINE Eigenschaft der zentrischen Streckung?',
+                options: [
+                    'Erhaltung von Winkeln',
+                    'Erhaltung von Parallelität',
+                    'Erhaltung aller Längen',
+                    'Erhaltung von Längenverhältnissen'
+                ],
+                correct: 2
+            },
+            {
+                question: 'Wenn P(2|3) und P\'(6|9) und Z(0|0), wie groß ist k?',
+                options: [
+                    '2',
+                    '3',
+                    '4',
+                    '1,5'
+                ],
+                correct: 1
+            }
+        ];
+        
+        // ===== INITIALISIERUNG =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Canvas initialisieren
+            canvas = document.getElementById('coordinateCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Canvas-Größe anpassen
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Event Listener
+            setupEventListeners();
+            
+            // Standardfigur zeichnen
+            resetFigure();
+            
+            // Aufgaben generieren
+            generateTasks();
+            
+            // Quiz generieren
+            generateQuiz();
+        });
+        
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = 500;
+            drawCoordinateSystem();
+            drawFigures();
+        }
+        
+        function setupEventListeners() {
+            // Canvas Events
+            canvas.addEventListener('click', handleCanvasClick);
+            canvas.addEventListener('mousedown', handleCanvasMouseDown);
+            canvas.addEventListener('mousemove', handleCanvasMouseMove);
+            canvas.addEventListener('mouseup', handleCanvasMouseUp);
+            
+            // Input Events
+            document.getElementById('centerX').addEventListener('change', updateCenterFromInput);
+            document.getElementById('centerY').addEventListener('change', updateCenterFromInput);
+            document.getElementById('factorInput').addEventListener('input', updateFactorFromInput);
+            document.getElementById('factorSlider').addEventListener('input', updateFactorFromSlider);
+            document.getElementById('figureSelect').addEventListener('change', changeFigure);
+            document.getElementById('resetBtn').addEventListener('click', resetFigure);
+            document.getElementById('applyBtn').addEventListener('click', applyTransformation);
+            
+            // Difficulty Tags
+            document.querySelectorAll('.difficulty-tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    document.querySelectorAll('.difficulty-tag').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    filterTasksByDifficulty(this.dataset.difficulty);
+                });
+            });
+            
+            // Quiz Button
+            document.getElementById('checkQuizBtn').addEventListener('click', checkQuiz);
+        }
+        
+        // ===== CANVAS FUNKTIONEN =====
+        function drawCoordinateSystem() {
+            const width = canvas.width;
+            const height = canvas.height;
+            const originX = width / 2;
+            const originY = height / 2;
+            const scale = 40; // Pixel pro Einheit
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Hintergrund
+            ctx.fillStyle = '#fefefe';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Gitter
+            ctx.strokeStyle = '#e9ecef';
+            ctx.lineWidth = 1;
+            
+            // Vertikale Linien
+            for (let x = -Math.floor(width / 2 / scale); x <= Math.floor(width / 2 / scale); x++) {
+                ctx.beginPath();
+                ctx.moveTo(originX + x * scale, 0);
+                ctx.lineTo(originX + x * scale, height);
+                ctx.stroke();
+            }
+            
+            // Horizontale Linien
+            for (let y = -Math.floor(height / 2 / scale); y <= Math.floor(height / 2 / scale); y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, originY + y * scale);
+                ctx.lineTo(width, originY + y * scale);
+                ctx.stroke();
+            }
+            
+            // Koordinatenachsen
+            ctx.strokeStyle = '#343a40';
+            ctx.lineWidth = 2;
+            
+            // X-Achse
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(width, originY);
+            ctx.stroke();
+            
+            // Y-Achse
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+                ctx.lineTo(originX, height);
+            ctx.stroke();
+            
+            // Achsenbeschriftung
+            ctx.fillStyle = '#343a40';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            
+            // X-Achse Beschriftung
+            for (let x = -Math.floor(width / 2 / scale); x <= Math.floor(width / 2 / scale); x++) {
+                if (x !== 0) {
+                    ctx.fillText(x, originX + x * scale, originY + 5);
+                }
+            }
+            
+            // Y-Achse Beschriftung
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let y = -Math.floor(height / 2 / scale); y <= Math.floor(height / 2 / scale); y++) {
+                if (y !== 0) {
+                    ctx.fillText(-y, originX - 5, originY + y * scale);
+                }
+            }
+            
+            // Ursprung
+            ctx.fillStyle = '#3a0ca3';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            ctx.fillText('O', originX - 5, originY + 5);
+            
+            // Achsenbezeichnung
+            ctx.fillStyle = '#4361ee';
+            ctx.textAlign = 'right';
+            ctx.fillText('y', originX - 5, 10);
+            ctx.textAlign = 'left';
+            ctx.fillText('x', width - 20, originY - 20);
+        }
+        
+        function drawFigures() {
+            drawCoordinateSystem();
+            
+            // Verbindungslinien zeichnen
+            if (points.length > 0 && transformedPoints.length > 0) {
+                ctx.strokeStyle = '#4cc9f0';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                
+                for (let i = 0; i < points.length; i++) {
+                    const p = points[i];
+                    const tp = transformedPoints[i];
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(canvasX(p.x), canvasY(p.y));
+                    ctx.lineTo(canvasX(tp.x), canvasY(tp.y));
+                    ctx.stroke();
+                }
+                
+                ctx.setLineDash([]);
+            }
+            
+            // Originalfigur zeichnen
+            if (points.length > 1) {
+                ctx.fillStyle = 'rgba(67, 97, 238, 0.1)';
+                ctx.strokeStyle = '#4361ee';
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath();
+                ctx.moveTo(canvasX(points[0].x), canvasY(points[0].y));
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(canvasX(points[i].x), canvasY(points[i].y));
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                
+                // Originalpunkte
+                for (let i = 0; i < points.length; i++) {
+                    drawPoint(points[i].x, points[i].y, '#4361ee', `P${i+1}`);
+                }
+            } else if (points.length === 1) {
+                drawPoint(points[0].x, points[0].y, '#4361ee', 'P');
+            }
+            
+            // Transformierte Figur zeichnen
+            if (transformedPoints.length > 1) {
+                ctx.fillStyle = 'rgba(247, 37, 133, 0.1)';
+                ctx.strokeStyle = '#f72585';
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath();
+                ctx.moveTo(canvasX(transformedPoints[0].x), canvasY(transformedPoints[0].y));
+                for (let i = 1; i < transformedPoints.length; i++) {
+                    ctx.lineTo(canvasX(transformedPoints[i].x), canvasY(transformedPoints[i].y));
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                
+                // Transformierte Punkte
+                for (let i = 0; i < transformedPoints.length; i++) {
+                    drawPoint(transformedPoints[i].x, transformedPoints[i].y, '#f72585', `P'${i+1}`);
+                }
+            } else if (transformedPoints.length === 1) {
+                drawPoint(transformedPoints[0].x, transformedPoints[0].y, '#f72585', "P'");
+            }
+            
+            // Streckzentrum zeichnen
+            drawPoint(center.x, center.y, '#3a0ca3', 'Z', true);
+            
+            // Info anzeigen
+            ctx.fillStyle = '#343a40';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`Streckzentrum: Z(${center.x}|${center.y})`, 20, 20);
+            ctx.fillText(`Streckfaktor: k = ${currentFactor}`, 20, 45);
+            
+            if (points.length > 0) {
+                let pointsText = 'Originalpunkte: ';
+                points.forEach((p, i) => {
+                    pointsText += `P${i+1}(${p.x}|${p.y}) `;
+                });
+                ctx.fillText(pointsText, 20, 70);
+                
+                if (transformedPoints.length > 0) {
+                    let transformedText = 'Bildpunkte: ';
+                    transformedPoints.forEach((p, i) => {
+                        transformedText += `P'${i+1}(${p.x.toFixed(1)}|${p.y.toFixed(1)}) `;
+                    });
+                    ctx.fillText(transformedText, 20, 95);
+                }
+            }
+        }
+        
+        function drawPoint(x, y, color, label, isCenter = false) {
+            const radius = isCenter ? 8 : 6;
+            const canvasXPos = canvasX(x);
+            const canvasYPos = canvasY(y);
+            
+            // Punkt zeichnen
+            ctx.beginPath();
+            ctx.arc(canvasXPos, canvasYPos, radius, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Beschriftung
+            ctx.fillStyle = color;
+            ctx.font = isCenter ? 'bold 18px Arial' : 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(label, canvasXPos, canvasYPos - radius - 5);
+        }
+        
+        function canvasX(x) {
+            return canvas.width / 2 + x * 40;
+        }
+        
+        function canvasY(y) {
+            return canvas.height / 2 - y * 40;
+        }
+        
+        function realX(canvasXPos) {
+            return (canvasXPos - canvas.width / 2) / 40;
+        }
+        
+        function realY(canvasYPos) {
+            return (canvas.height / 2 - canvasYPos) / 40;
+        }
+        
+        // ===== EVENT HANDLER =====
+        function handleCanvasClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = realX(e.clientX - rect.left);
+            const y = realY(e.clientY - rect.top);
+            
+            if (isSettingCustomPoints) {
+                // Benutzerdefinierte Punkte hinzufügen
+                points.push({x, y});
+                applyTransformation();
+            }
+        }
+        
+        function handleCanvasMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = realX(e.clientX - rect.left);
+            const y = realY(e.clientY - rect.top);
+            
+            // Prüfen, ob auf das Zentrum geklickt wurde
+            const distance = Math.sqrt(Math.pow(x - center.x, 2) + Math.pow(y - center.y, 2));
+            if (distance < 0.3) { // Toleranzradius
+                isDraggingCenter = true;
+                return;
+            }
+        }
+        
+        function handleCanvasMouseMove(e) {
+            if (!isDraggingCenter) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = realX(e.clientX - rect.left);
+            const y = realY(e.clientY - rect.top);
+            
+            center.x = Math.round(x * 2) / 2; // Auf halbe Einheiten runden
+            center.y = Math.round(y * 2) / 2;
+            
+            // Input-Felder aktualisieren
+            document.getElementById('centerX').value = center.x;
+            document.getElementById('centerY').value = center.y;
+            
+            applyTransformation();
+        }
+        
+        function handleCanvasMouseUp() {
+            isDraggingCenter = false;
+        }
+        
+        function updateCenterFromInput() {
+            center.x = parseFloat(document.getElementById('centerX').value) || 0;
+            center.y = parseFloat(document.getElementById('centerY').value) || 0;
+            applyTransformation();
+        }
+        
+        function updateFactorFromInput() {
+            currentFactor = parseFloat(document.getElementById('factorInput').value) || 0;
+            document.getElementById('factorSlider').value = currentFactor;
+            updateFactorDescription();
+            applyTransformation();
+        }
+        
+        function updateFactorFromSlider() {
+            currentFactor = parseFloat(document.getElementById('factorSlider').value);
+            document.getElementById('factorInput').value = currentFactor;
+            updateFactorDescription();
+            applyTransformation();
+        }
+        
+        function updateFactorDescription() {
+            const desc = document.getElementById('factorDescription');
+            if (currentFactor > 1) {
+                desc.textContent = 'Vergrößerung (k > 1)';
+                desc.style.color = '#0a9396';
+            } else if (currentFactor > 0 && currentFactor < 1) {
+                desc.textContent = 'Verkleinerung (0 < k < 1)';
+                desc.style.color = '#ca6702';
+            } else if (currentFactor === 1) {
+                desc.textContent = 'Identität (k = 1)';
+                desc.style.color = '#4361ee';
+            } else if (currentFactor === 0) {
+                desc.textContent = 'Alles fällt ins Zentrum (k = 0)';
+                desc.style.color = '#343a40';
+            } else if (currentFactor === -1) {
+                desc.textContent = 'Punktspiegelung (k = -1)';
+                desc.style.color = '#ae2012';
+            } else if (currentFactor < 0) {
+                desc.textContent = `Streckung mit Punktspiegelung (k < 0, |k| = ${Math.abs(currentFactor)})`;
+                desc.style.color = '#ae2012';
+            }
+        }
+        
+        function changeFigure() {
+            currentFigure = document.getElementById('figureSelect').value;
+            isSettingCustomPoints = (currentFigure === 'custom');
+            
+            if (!isSettingCustomPoints) {
+                resetFigure();
+            } else {
+                points = [];
+                transformedPoints = [];
+                drawFigures();
+            }
+        }
+        
+        function resetFigure() {
+            points = [];
+            transformedPoints = [];
+            
+            switch(currentFigure) {
+                case 'point':
+                    points.push({x: 3, y: 2});
+                    break;
+                case 'triangle':
+                    points.push({x: -3, y: -1});
+                    points.push({x: 2, y: -2});
+                    points.push({x: 1, y: 3});
+                    break;
+                case 'quadrilateral':
+                    points.push({x: -2, y: -1});
+                    points.push({x: -3, y: 2});
+                    points.push({x: 1, y: 3});
+                    points.push({x: 3, y: 0});
+                    break;
+                case 'pentagon':
+                    points.push({x: -2, y: -1});
+                    points.push({x: -3, y: 1});
+                    points.push({x: -1, y: 3});
+                    points.push({x: 2, y: 2});
+                    points.push({x: 3, y: -1});
+                    break;
+                case 'star':
+                    // Einfacher Stern
+                    for (let i = 0; i < 10; i++) {
+                        const angle = (i * Math.PI) / 5;
+                        const radius = i % 2 === 0 ? 3 : 1.5;
+                        points.push({
+                            x: radius * Math.cos(angle),
+                            y: radius * Math.sin(angle)
+                        });
+                    }
+                    break;
+            }
+            
+            applyTransformation();
+        }
+        
+        function applyTransformation() {
+            transformedPoints = [];
+            
+            for (let point of points) {
+                const tx = center.x + currentFactor * (point.x - center.x);
+                const ty = center.y + currentFactor * (point.y - center.y);
+                transformedPoints.push({x: tx, y: ty});
+            }
+            
+            drawFigures();
+        }
+        
+        // ===== AUFGABEN GENERIEREN =====
+        function generateTasks() {
+            const tasks = [
+                // LEICHTE AUFGABEN (Klasse 9) - 10 Aufgaben
+                {
+                    id: 1,
+                    difficulty: 'easy',
+                    question: 'Gegeben ist der Punkt P(2|3) und das Streckzentrum Z(0|0). Berechne den Bildpunkt P\' für k = 2.',
+                    solution: 'P\' = Z + k · (P - Z) = (0|0) + 2 · ((2|3) - (0|0)) = (0|0) + 2 · (2|3) = (4|6)<br><br>Also: P\'(4|6)'
+                },
+                {
+                    id: 2,
+                    difficulty: 'easy',
+                    question: 'Was passiert bei einer zentrischen Streckung mit k = 1?',
+                    solution: 'Bei k = 1 handelt es sich um die identische Abbildung. Jeder Punkt wird auf sich selbst abgebildet: P\' = P. Die Figur bleibt also genau gleich! Das nennt man "Identität".'
+                },
+                {
+                    id: 3,
+                    difficulty: 'easy',
+                    question: 'Zeichne ein Dreieck mit den Punkten A(1|1), B(3|1), C(2|3) und das Streckzentrum Z(0|0). Strecke mit k = 0,5.',
+                    solution: 'A\' = (0|0) + 0,5·((1|1)-(0|0)) = (0,5|0,5)<br>B\' = (0|0) + 0,5·((3|1)-(0|0)) = (1,5|0,5)<br>C\' = (0|0) + 0,5·((2|3)-(0|0)) = (1|1,5)<br><br>Also: A\'(0,5|0,5), B\'(1,5|0,5), C\'(1|1,5)<br><br>Tipp: Zeichne zuerst das Dreieck, dann verbinde jeden Punkt mit Z, und gehe von Z aus nur halb so weit wie zu den Originalpunkten!'
+                },
+                {
+                    id: 4,
+                    difficulty: 'easy',
+                    question: 'Erkläre in eigenen Worten: Warum liegen Z, P und P\' immer auf einer Geraden?',
+                    solution: 'Weil wir beim Strecken vom Zentrum Z aus in Richtung des Punktes P gehen. Stellen wir uns vor: Z ist ein Leuchtturm, P ist ein Schiff. Wenn wir das Schiff vergrößern, bleibt es in derselben Richtung vom Leuchtturm aus gesehen. Mathematisch: Die Streckungsrichtung ist immer die Richtung vom Zentrum zum Punkt.'
+                },
+                {
+                    id: 5,
+                    difficulty: 'easy',
+                    question: 'Ein Quadrat hat Seitenlänge 4 cm. Es wird mit k = 2 gestreckt. Wie lang sind die Seiten im gestreckten Quadrat?',
+                    solution: 'Jede Seite wird mit k = 2 multipliziert: 4 cm × 2 = 8 cm. Das gestreckte Quadrat hat also Seitenlänge 8 cm.<br><br>Merke: Bei zentrischer Streckung werden alle Längen mit |k| multipliziert.'
+                },
+                {
+                    id: 6,
+                    difficulty: 'easy',
+                    question: 'Was bedeutet k = -1?',
+                    solution: 'k = -1 bedeutet eine reine Punktspiegelung am Streckzentrum Z. Die Figur wird gespiegelt (auf die andere Seite von Z gelegt), bleibt aber gleich groß. Das nennt man auch "Zentralsymmetrie".'
+                },
+                {
+                    id: 7,
+                    difficulty: 'easy',
+                    question: 'Strecke den Punkt P(4|2) mit Z(1|1) und k = 3. Berechne P\'.',
+                    solution: 'P\' = Z + k·(P - Z) = (1|1) + 3·((4|2)-(1|1)) = (1|1) + 3·(3|1) = (1|1) + (9|3) = (10|4)<br><br>Also: P\'(10|4)'
+                },
+                {
+                    id: 8,
+                    difficulty: 'easy',
+                    question: 'Ein Dreieck wird mit k = 0 gestreckt. Was passiert?',
+                    solution: 'Bei k = 0 wird jeder Punkt auf das Streckzentrum Z abgebildet. Das ganze Dreieck "fällt" zu einem einzigen Punkt zusammen, nämlich Z. Alle Punkte werden zu Z.'
+                },
+                {
+                    id: 9,
+                    difficulty: 'easy',
+                    question: 'Warum ist es falsch, vom Nullpunkt (0|0) statt vom Streckzentrum Z zu messen?',
+                    solution: 'Weil das Streckzentrum Z der Fixpunkt ist! Bei einer zentrischen Streckung bleibt nur Z unverändert. Wenn Z nicht im Ursprung liegt, muss man unbedingt von Z aus messen, sonst erhält man falsche Ergebnisse.'
+                },
+                {
+                    id: 10,
+                    difficulty: 'easy',
+                    question: 'Was ist der Unterschied zwischen k = 2 und k = -2?',
+                    solution: 'Bei k = 2 wird die Figur doppelt so groß (Vergrößerung). Bei k = -2 wird die Figur ebenfalls doppelt so groß, aber zusätzlich am Streckzentrum Z punktgespiegelt. Also: Gleiche Größe, aber gespiegelt!'
+                },
+                // NEUE LEICHTE AUFGABEN (3 Stück)
+                {
+                    id: 41,
+                    difficulty: 'easy',
+                    question: 'Ein Punkt P(5|0) wird mit Z(0|0) und k = 3 gestreckt. Wo liegt P\'?',
+                    solution: 'P\' = (0|0) + 3·((5|0)-(0|0)) = (0|0) + 3·(5|0) = (15|0)<br>Also: P\'(15|0)'
+                },
+                {
+                    id: 42,
+                    difficulty: 'easy',
+                    question: 'Was passiert mit einem Punkt, wenn er am Streckzentrum Z selbst liegt?',
+                    solution: 'Wenn P = Z, dann bleibt der Punkt unverändert: P\' = Z + k·(Z-Z) = Z + k·(0|0) = Z. Punkte im Streckzentrum sind Fixpunkte!'
+                },
+                {
+                    id: 43,
+                    difficulty: 'easy',
+                    question: 'Ein Kreis mit Radius 2 cm wird mit k = 4 gestreckt. Welchen Radius hat der Bildkreis?',
+                    solution: 'r\' = 2 cm × 4 = 8 cm<br>Der Bildkreis hat Radius 8 cm.'
+                },
+                
+                // MITTLERE AUFGABEN (Klasse 9/10) - 10 Aufgaben
+                {
+                    id: 11,
+                    difficulty: 'medium',
+                    question: 'Gegeben ist Z(1|2), P(4|5) und P\'(7|8). Bestimme den Streckfaktor k.',
+                    solution: 'k = (P\' - Z) / (P - Z) = ((7-1)/(4-1) | (8-2)/(5-2)) = (6/3 | 6/3) = (2|2) → k = 2<br><br>Probe: P\' sollte = Z + 2·(P-Z) sein: (1|2) + 2·((4|5)-(1|2)) = (1|2) + 2·(3|3) = (1|2)+(6|6) = (7|8) ✓'
+                },
+                {
+                    id: 12,
+                    difficulty: 'medium',
+                    question: 'Ein Dreieck wird mit k = -0,5 an Z(0|0) gestreckt. Was bedeutet das negative Vorzeichen von k?',
+                    solution: 'Das negative Vorzeichen bedeutet, dass die Bildfigur zusätzlich zur Streckung (hier Verkleinerung um Faktor 0,5) am Zentrum Z gespiegelt wird. Die Figur wird also halb so groß UND "umgedreht" (punktgespiegelt).'
+                },
+                {
+                    id: 13,
+                    difficulty: 'medium',
+                    question: 'Begründe, ob die folgenden Figuren durch zentrische Streckung auseinander hervorgehen können: Quadrat mit Seitenlänge 2 und Quadrat mit Seitenlänge 6.',
+                    solution: 'Ja, alle Quadrate sind ähnlich zueinander. Sie gehen durch zentrische Streckung mit k = 3 (Vergrößerung) auseinander hervor, denn 2 × 3 = 6. Jede Seite wird verdreifacht. Der Streckfaktor ist k = 6/2 = 3.'
+                },
+                {
+                    id: 14,
+                    difficulty: 'medium',
+                    question: 'Strecke das Dreieck A(0|0), B(4|0), C(0|3) mit Z(2|1) und k = 2. Berechne die Koordinaten von A\', B\', C\'.',
+                    solution: 'A\': (2|1) + 2·((0|0)-(2|1)) = (2|1) + 2·(-2|-1) = (2|1)+(-4|-2) = (-2|-1)<br>B\': (2|1) + 2·((4|0)-(2|1)) = (2|1) + 2·(2|-1) = (2|1)+(4|-2) = (6|-1)<br>C\': (2|1) + 2·((0|3)-(2|1)) = (2|1) + 2·(-2|2) = (2|1)+(-4|4) = (-2|5)<br><br>Also: A\'(-2|-1), B\'(6|-1), C\'(-2|5)'
+                },
+                {
+                    id: 15,
+                    difficulty: 'medium',
+                    question: 'Warum ist k = 0 ein besonderer Fall? Was passiert dann?',
+                    solution: 'Bei k = 0 wird jeder Punkt P auf das Streckzentrum Z abgebildet: P\' = Z + 0·(P-Z) = Z. Alle Punkte "fallen" ins Zentrum! Die ganze Figur wird zu einem einzigen Punkt (Z) zusammengezogen. Das nennt man "Degenerationsfall".'
+                },
+                {
+                    id: 16,
+                    difficulty: 'medium',
+                    question: 'P(2|4) wird auf P\'(-1|1) abgebildet. Das Streckzentrum ist Z(0|0). Bestimme k.',
+                    solution: 'k = (P\' - Z) / (P - Z) = ((-1-0)/(2-0) | (1-0)/(4-0)) = (-1/2 | 1/4)<br>Achtung: Das gibt zwei verschiedene Werte für x und y! Das kann nicht sein bei zentrischer Streckung. Also:<br>Überprüfe: x-Koordinate: k = (-1-0)/(2-0) = -1/2 = -0,5<br>y-Koordinate: k = (1-0)/(4-0) = 1/4 = 0,25<br>Da die Werte unterschiedlich sind, können P und P\' NICHT durch zentrische Streckung mit Z(0|0) auseinander hervorgehen!'
+                },
+                {
+                    id: 17,
+                    difficulty: 'medium',
+                    question: 'Ein Rechteck ist 3 cm breit und 5 cm hoch. Nach Streckung mit k = 1,5 ist die Fläche 33,75 cm². Stimmt das?',
+                    solution: 'Originalfläche: 3 cm × 5 cm = 15 cm²<br>Bei Streckfaktor k = 1,5 werden alle Längen mit 1,5 multipliziert:<br>Neue Breite: 3 cm × 1,5 = 4,5 cm<br>Neue Höhe: 5 cm × 1,5 = 7,5 cm<br>Neue Fläche: 4,5 cm × 7,5 cm = 33,75 cm² ✓<br><br>Merke: Die Fläche wird mit k² = 2,25 multipliziert: 15 cm² × 2,25 = 33,75 cm².'
+                },
+                {
+                    id: 18,
+                    difficulty: 'medium',
+                    question: 'Erkläre den Unterschied zwischen Punktspiegelung (k = -1) und Achsenspiegelung.',
+                    solution: 'Punktspiegelung (k = -1): Spiegelung an einem Punkt Z. Alle Punkte gehen durch Z auf die gegenüberliegende Seite. Bei zentrischer Streckung haben wir immer Punktspiegelung bei negativem k.<br><br>Achsenspiegelung: Spiegelung an einer Geraden (Spiegelachse). Das ist eine ganz andere Abbildung, die bei zentrischer Streckung NICHT vorkommt.'
+                },
+                {
+                    id: 19,
+                    difficulty: 'medium',
+                    question: 'Drei Punkte A(0|0), B(2|0), C(0|3) werden mit Z(1|1) und k = 2 gestreckt. Zeichne die Situation.',
+                    solution: 'A\' = (1|1) + 2·((0|0)-(1|1)) = (1|1) + 2·(-1|-1) = (1|1)+(-2|-2) = (-1|-1)<br>B\' = (1|1) + 2·((2|0)-(1|1)) = (1|1) + 2·(1|-1) = (1|1)+(2|-2) = (3|-1)<br>C\' = (1|1) + 2·((0|3)-(1|1)) = (1|1) + 2·(-1|2) = (1|1)+(-2|4) = (-1|5)<br><br>Zeichnung: Originaldreieck ABC und größeres, verschobenes Dreieck A\'B\'C\'. Alle Verbindungslinien ZA, ZB, ZC gehen durch entsprechende Bildpunkte.'
+                },
+                {
+                    id: 20,
+                    difficulty: 'medium',
+                    question: 'Zwei zentrische Streckungen mit k₁ = 2 und k₂ = 0,5 werden nacheinander ausgeführt. Was ist der Gesamt-Streckfaktor?',
+                    solution: 'Gesamt-k = k₁ × k₂ = 2 × 0,5 = 1<br>Das bedeutet: Erst verdoppeln, dann halbieren = wieder Original. Die Hintereinanderausführung ist die identische Abbildung.'
+                },
+                // NEUE MITTLERE AUFGABEN (3 Stück)
+                {
+                    id: 44,
+                    difficulty: 'medium',
+                    question: 'Ein Dreieck mit Fläche 12 cm² wird mit k = 3 gestreckt. Welche Fläche hat das Bilddreieck?',
+                    solution: 'A\' = A × k² = 12 cm² × 9 = 108 cm²<br>Das Bilddreieck hat die 9-fache Fläche, also 108 cm².'
+                },
+                {
+                    id: 45,
+                    difficulty: 'medium',
+                    question: 'P(2|5) wird mit Z(1|1) gestreckt. Für welches k liegt P\' auf der y-Achse?',
+                    solution: 'P\' = (1|1) + k·((2|5)-(1|1)) = (1|1) + k·(1|4) = (1+k | 1+4k)<br>Für P\' auf y-Achse: 1+k = 0 ⇒ k = -1<br>Dann: P\' = (0|1+4·(-1)) = (0|-3)'
+                },
+                {
+                    id: 46,
+                    difficulty: 'medium',
+                    question: 'Zwei ähnliche Dreiecke haben Seitenverhältnis 1:4. Wie groß ist der Streckfaktor k?',
+                    solution: 'k = 4 (Vergrößerung) oder k = 0,25 (Verkleinerung)<br>Bei zentrischer Streckung entspricht das Seitenverhältnis dem Betrag von k.'
+                },
+                
+                // SCHWERE AUFGABEN (Klasse 10) - 10 Aufgaben
+                {
+                    id: 21,
+                    difficulty: 'hard',
+                    question: 'Finde das Streckzentrum Z und den Streckfaktor k, wenn P(2|4) auf P\'(5|1) und Q(1|1) auf Q\'(4|-2) abgebildet wird.',
+                    solution: 'Lösung durch Gleichungssystem:<br>1. Z + k·(P-Z) = P\'<br>2. Z + k·(Q-Z) = Q\'<br><br>Aus 1: Z + kP - kZ = P\' ⇒ (1-k)Z = P\' - kP<br>Aus 2: Z + kQ - kZ = Q\' ⇒ (1-k)Z = Q\' - kQ<br><br>Also: P\' - kP = Q\' - kQ ⇒ P\' - Q\' = k(P - Q)<br>(5-4 | 1-(-2)) = k((2-1) | (4-1))<br>(1 | 3) = k(1 | 3) ⇒ k = 1<br><br>Mit k=1 in 1: Z + 1·(P-Z) = P\' ⇒ Z + P - Z = P\' ⇒ P = P\' Widerspruch!<br>Also gibt es keine zentrische Streckung, die beide Paare gleichzeitig abbildet. Die Punkte gehen nicht durch zentrische Streckung auseinander hervor!'
+                },
+                {
+                    id: 22,
+                    difficulty: 'hard',
+                    question: 'Ein Dreieck wird nacheinander mit k₁ = 2 und k₂ = 0,5 gestreckt. Welcher einfache Streckfaktor k hat dieselbe Wirkung?',
+                    solution: 'k = k₁ · k₂ = 2 · 0,5 = 1. Die Hintereinanderausführung ergibt die identische Abbildung. Das bedeutet: Erst verdoppeln, dann halbieren = wieder Original.'
+                },
+                {
+                    id: 23,
+                    difficulty: 'hard',
+                    question: 'Beweise: Bei einer zentrischen Streckung bleiben Winkel erhalten.',
+                    solution: 'Da alle Längen um den Faktor k gestreckt werden, bleiben Längenverhältnisse erhalten. Insbesondere bleiben damit die Verhältnisse in Dreiecken erhalten (Seiten werden alle mit k multipliziert). Da in ähnlichen Dreiecken die Winkel gleich sind, bleiben alle Winkel erhalten. Formaler: Betrachte Dreieck ABC. Nach Streckung: A\'B\' = k·AB, B\'C\' = k·BC, A\'C\' = k·AC. Die Dreiecke ABC und A\'B\'C\' sind ähnlich (SSS), also sind entsprechende Winkel gleich.'
+                },
+                {
+                    id: 24,
+                    difficulty: 'hard',
+                    question: 'Ein Rechteck ist 3 cm breit und 4 cm hoch. Nach Streckung mit k = 1,5 ist die Diagonale 10 cm lang. Stimmt das?',
+                    solution: 'Original-Diagonale: √(3²+4²) = √(9+16) = √25 = 5 cm<br>Gestreckte Diagonale: 5 cm × 1,5 = 7,5 cm ≠ 10 cm<br>Antwort: Nein, die Diagonale wäre nur 7,5 cm lang.<br><br>Überprüfung: Neue Breite = 3×1,5 = 4,5 cm, neue Höhe = 4×1,5 = 6 cm, neue Diagonale = √(4,5²+6²) = √(20,25+36) = √56,25 = 7,5 cm.'
+                },
+                {
+                    id: 25,
+                    difficulty: 'hard',
+                    question: 'Z(1|2), P(3|5). Für welches k liegt P\' auf der x-Achse?',
+                    solution: 'P\' = (1|2) + k·((3|5)-(1|2)) = (1|2) + k·(2|3) = (1+2k | 2+3k)<br>Für P\' auf x-Achse muss y\' = 0 sein: 2+3k = 0 ⇒ 3k = -2 ⇒ k = -2/3 ≈ -0,666...<br>Dann ist P\' = (1+2·(-2/3) | 0) = (1 - 4/3 | 0) = (-1/3 | 0)<br>Also: k = -2/3'
+                },
+                {
+                    id: 26,
+                    difficulty: 'hard',
+                    question: 'Ein gleichseitiges Dreieck mit Seitenlänge 4 wird mit k = -0,5 gestreckt. Welchen Flächeninhalt hat das Bilddreieck?',
+                    solution: 'Fläche gleichseitiges Dreieck: A = (a²√3)/4 = (4²√3)/4 = (16√3)/4 = 4√3 ≈ 6,93 cm²<br>Bei Streckfaktor k = -0,5 (|k| = 0,5) wird die Fläche mit k² = 0,25 multipliziert:<br>Neue Fläche: 4√3 × 0,25 = √3 ≈ 1,73 cm²<br><br>Merke: Das Vorzeichen von k beeinflusst die Fläche nicht, nur |k|.'
+                },
+                {
+                    id: 27,
+                    difficulty: 'hard',
+                    question: 'P(2|4) wird auf P\'(-1|1) abgebildet. Bestimme alle möglichen Streckzentren Z auf der y-Achse.',
+                    solution: 'Z liegt auf y-Achse, also Z = (0|z).<br>P\' = Z + k·(P-Z)<br>(-1|1) = (0|z) + k·((2|4)-(0|z)) = (0|z) + k·(2|4-z) = (2k | z + k(4-z))<br><br>Also: -1 = 2k ⇒ k = -0,5<br>Und: 1 = z + (-0,5)·(4-z) = z - 2 + 0,5z = 1,5z - 2<br>1,5z - 2 = 1 ⇒ 1,5z = 3 ⇒ z = 2<br><br>Also: Z = (0|2), k = -0,5<br>Probe: (0|2) + (-0,5)·((2|4)-(0|2)) = (0|2) + (-0,5)·(2|2) = (0|2) + (-1|-1) = (-1|1) ✓'
+                },
+                {
+                    id: 28,
+                    difficulty: 'hard',
+                    question: 'Was passiert, wenn man eine zentrische Streckung mit k = 2 und dann mit k = -1 ausführt?',
+                    solution: 'Gesamt-k = 2 × (-1) = -2<br>Das bedeutet: Erst doppelt so groß machen, dann am Zentrum punktspiegeln. Das Ergebnis ist eine Figur, die doppelt so groß wie die Originalfigur ist und punktgespiegelt wurde.<br>Wenn beide Streckungen dasselbe Zentrum Z haben, kann man auch direkt mit k = -2 strecken.'
+                },
+                {
+                    id: 29,
+                    difficulty: 'hard',
+                    question: 'Ein Kreis mit Radius 3 wird mit k = 2 gestreckt. Welchen Radius hat der Bildkreis?',
+                    solution: 'Alle Abstände werden mit k = 2 multipliziert, also auch der Radius: r\' = 3 × 2 = 6<br>Der Bildkreis hat Radius 6.<br><br>Fläche Original: A = π·3² = 9π<br>Fläche Bild: A\' = π·6² = 36π = 4·9π, also 4× so groß (weil k² = 4).'
+                },
+                {
+                    id: 30,
+                    difficulty: 'hard',
+                    question: 'Warum kann bei einer zentrischen Streckung mit k ≠ 1 nur Z ein Fixpunkt sein?',
+                    solution: 'Angenommen, P wäre ein Fixpunkt (P\' = P). Dann gilt: P = Z + k·(P-Z) ⇒ P - Z = k·(P-Z) ⇒ (1-k)·(P-Z) = 0<br>Da k ≠ 1, muss 1-k ≠ 0 sein. Also muss P-Z = 0 sein, also P = Z. Damit ist Z der einzige Fixpunkt.'
+                },
+                // NEUE SCHWERE AUFGABEN (2 Stück)
+                {
+                    id: 47,
+                    difficulty: 'hard',
+                    question: 'Ein Quadrat wird mit k = -2 gestreckt. Um welchen Faktor vergrößert sich die Fläche?',
+                    solution: 'Die Fläche wird mit k² = 4 vergrößert (|k| = 2, also 2² = 4).<br>Das Vorzeichen hat keinen Einfluss auf die Flächenvergrößerung, nur auf die Ausrichtung.'
+                },
+                {
+                    id: 48,
+                    difficulty: 'hard',
+                    question: 'Zwei zentrische Streckungen mit k1=3 und k2=1/3 werden hintereinander ausgeführt. Beschreibe das Ergebnis.',
+                    solution: 'Gesamt-k = 3 × (1/3) = 1. Das Ergebnis ist die identische Abbildung. Die Figur bleibt unverändert.'
+                },
+                
+                // BRUTALE AUFGABEN (Für Profis) - 10 Aufgaben
+                {
+                    id: 31,
+                    difficulty: 'brutal',
+                    question: 'Ein Punkt P wird an Z(1|2) mit k = 3 gestreckt zu P\'(7|8). Wo lag der Originalpunkt P?',
+                    solution: 'P = Z + (1/k) · (P\' - Z) = (1|2) + (1/3) · ((7-1)|(8-2)) = (1|2) + (1/3)·(6|6) = (1|2) + (2|2) = (3|4)<br><br>Also: P(3|4)<br>Probe: (1|2) + 3·((3|4)-(1|2)) = (1|2) + 3·(2|2) = (1|2)+(6|6) = (7|8) ✓'
+                },
+                {
+                    id: 32,
+                    difficulty: 'brutal',
+                    question: 'Gegeben sind drei Punkte A(0|0), B(4|0), C(0|3). Finde alle zentrischen Streckungen, die das Dreieck ABC auf ein Dreieck mit rechtem Winkel bei A\' abbilden, wobei die Hypotenuse die Länge 10 hat.',
+                    solution: 'Original ist rechtwinklig bei A mit Hypotenuse BC. Länge BC = √(4²+3²) = 5 (3-4-5-Dreieck).<br>Für Hypotenuse = 10 braucht man |k| = 10/5 = 2.<br>Rechter Winkel bei A\' bedeutet, dass A\' Bild von A ist. Damit A\' rechtwinklig ist, muss A\' entweder auf der x- oder y-Achse liegen (weil Original rechtwinklig bei A).<br>Lösungen: 1) k = 2, Z = (-2|0) → A\' = (0|0) + 2·((0|0)-(-2|0)) = (4|0)<br>2) k = -2, Z = (2|0) → A\' = (0|0) + (-2)·((0|0)-(2|0)) = (4|0)<br>In beiden Fällen: A\'(4|0) liegt auf x-Achse, Dreieck ist rechtwinklig.'
+                },
+                {
+                    id: 33,
+                    difficulty: 'brutal',
+                    question: 'Beweise: Das Streckzentrum Z ist der einzige Fixpunkt einer zentrischen Streckung (für k ≠ 1).',
+                    solution: 'Sei P ein Fixpunkt, dann gilt P = Z + k(P - Z) ⇒ P - Z = k(P - Z) ⇒ (1-k)(P - Z) = 0. Da k ≠ 1, muss (1-k) ≠ 0 sein. Also muss P - Z = 0 sein, also P = Z. Also ist Z der einzige Fixpunkt. q.e.d.'
+                },
+                {
+                    id: 34,
+                    difficulty: 'brutal',
+                    question: 'Drei zentrische Streckungen mit k1=2, k2=3, k3=0,5 werden hintereinander ausgeführt. Wo landet P(1|1), wenn Z immer (0|0) ist?',
+                    solution: 'Gesamt-k = k1 × k2 × k3 = 2 × 3 × 0,5 = 3<br>P\' = Z + 3·(P-Z) = (0|0) + 3·((1|1)-(0|0)) = (0|0) + 3·(1|1) = (3|3)<br><br>Also: P\'(3|3)'
+                },
+                {
+                    id: 35,
+                    difficulty: 'brutal',
+                    question: 'Ein Quadrat wird mit k = -1 gestreckt. Beweise, dass die Bildfigur kongruent zum Original ist.',
+                    solution: 'Bei k = -1 handelt es sich um eine Punktspiegelung. Alle Abstände bleiben erhalten, denn |k| = 1. Also: |A\'B\'| = |k|·|AB| = 1·|AB| = |AB|. Alle Seiten und Diagonalen haben gleiche Länge wie im Original. Da auch alle Winkel erhalten bleiben (90° bleiben 90°), sind die Quadrate kongruent (deckungsgleich nach Drehung).'
+                },
+                {
+                    id: 36,
+                    difficulty: 'brutal',
+                    question: 'Finde alle Streckzentren Z, für die die Streckung mit k = 2 den Punkt P(1|1) auf die x-Achse abbildet.',
+                    solution: 'P\' = Z + 2·(P-Z) = Z + 2P - 2Z = 2P - Z = (2|2) - Z<br>Für P\' auf x-Achse muss y-Koordinate = 0 sein: 2 - z_y = 0 ⇒ z_y = 2<br>Also: Z = (x|2) für beliebiges x.<br>P\' = (2|2) - (x|2) = (2-x | 0)<br>Also alle Z auf der Geraden y = 2 sind möglich.'
+                },
+                {
+                    id: 37,
+                    difficulty: 'brutal',
+                    question: 'Zwei zentrische Streckungen mit verschiedenen Zentren Z1 und Z2 und Faktoren k1, k2 werden nacheinander ausgeführt. Unter welcher Bedingung ist das Ergebnis wieder eine zentrische Streckung?',
+                    solution: 'Das Ergebnis ist genau dann wieder eine zentrische Streckung, wenn k1·k2 = 1 oder Z1 = Z2. Sonst erhält man eine allgemeine Ähnlichkeitsabbildung (zentrische Streckung mit anschließender Verschiebung).'
+                },
+                {
+                    id: 38,
+                    difficulty: 'brutal',
+                    question: 'P(2|3), Q(4|5). Finde Z und k so, dass P\'(-1|0) und Q\'(-3|-2).',
+                    solution: 'Ansatz: P\' = Z + k(P-Z), Q\' = Z + k(Q-Z)<br>Subtrahiere: P\' - Q\' = k(P-Q)<br>(-1-(-3) | 0-(-2)) = k((2-4) | (3-5))<br>(2 | 2) = k(-2 | -2) ⇒ k = -1<br><br>Mit k = -1: P\' = Z + (-1)(P-Z) = Z - P + Z = 2Z - P<br>Also: 2Z = P\' + P = (-1|0) + (2|3) = (1|3) ⇒ Z = (0,5|1,5)<br><br>Probe für Q: Z + (-1)(Q-Z) = (0,5|1,5) - ((4|5)-(0,5|1,5)) = (0,5|1,5) - (3,5|3,5) = (-3|-2) = Q\' ✓<br>Also: Z(0,5|1,5), k = -1'
+                },
+                {
+                    id: 39,
+                    difficulty: 'brutal',
+                    question: 'Beweise: Bei einer zentrischen Streckung mit k = -1 ist das Streckzentrum der Mittelpunkt zwischen jedem Punkt P und seinem Bildpunkt P\'.',
+                    solution: 'Bei k = -1 gilt: P\' = Z + (-1)(P-Z) = Z - P + Z = 2Z - P<br>Also: P\' + P = 2Z ⇒ Z = (P + P\')/2<br>Das bedeutet: Z ist der Mittelpunkt der Strecke PP\'. q.e.d.'
+                },
+                {
+                    id: 40,
+                    difficulty: 'brutal',
+                    question: 'Ein regelmäßiges Sechseck wird mit k = -0,5 gestreckt. Wie verhalten sich die Flächeninhalte von Original und Bild?',
+                    solution: 'Flächenverhältnis = k² = (-0,5)² = 0,25<br>Die Bildfigur hat also nur 1/4 der Fläche der Originalfigur.<br><br>Begründung: Bei zentrischer Streckung werden alle Längen mit |k| multipliziert. Die Fläche (zweidimensional) wird mit k² multipliziert. Das Vorzeichen spielt für die Fläche keine Rolle.'
+                },
+                // NEUE BRUTALE AUFGABEN (2 Stück)
+                {
+                    id: 49,
+                    difficulty: 'brutal',
+                    question: 'Eine Figur wird zuerst mit k=2 gestreckt, dann mit k=-1. Beschreibe die Transformation in einem Schritt.',
+                    solution: 'Gesamtk = 2 × (-1) = -2. Das entspricht einer Streckung um Faktor 2 mit anschließender Punktspiegelung am Zentrum, oder einfacher: einer zentrischen Streckung mit k = -2.'
+                },
+                {
+                    id: 50,
+                    difficulty: 'brutal',
+                    question: 'Beweise, dass bei zentrischer Streckung mit k ≠ 0 das Streckzentrum der Schnittpunkt aller Verbindungsgeraden PP\' ist.',
+                    solution: 'Seien P1, P2 beliebige Punkte mit Bildpunkten P1\', P2\'. Die Geraden P1P1\' und P2P2\' schneiden sich in Z, da:<br>P1\' = Z + k(P1-Z) ⇒ P1\' liegt auf Gerade durch Z und P1<br>P2\' = Z + k(P2-Z) ⇒ P2\' liegt auf Gerade durch Z und P2<br>Da beide Geraden durch Z gehen, ist Z ihr Schnittpunkt. q.e.d.'
+                }
+            ];
+            
+            const container = document.getElementById('tasksContainer');
+            container.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = `task ${task.difficulty}`;
+                taskElement.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-id">Aufgabe ${task.id}</div>
+                        <div class="difficulty-tag ${task.difficulty}">${getDifficultyLabel(task.difficulty)}</div>
+                    </div>
+                    <div class="task-content">
+                        <p>${task.question}</p>
+                    </div>
+                    <button class="show-solution" data-task="${task.id}">
+                        <span>👁️</span> Lösung anzeigen
+                    </button>
+                    <div class="solution" id="solution-${task.id}">
+                        <h4>Lösung:</h4>
+                        <p>${task.solution}</p>
+                    </div>
+                `;
+                container.appendChild(taskElement);
+            });
+            
+            // Event Listener für Lösung-Buttons
+            document.querySelectorAll('.show-solution').forEach(button => {
+                button.addEventListener('click', function() {
+                    const taskId = this.dataset.task;
+                    const solution = document.getElementById(`solution-${taskId}`);
+                    solution.classList.toggle('show');
+                    this.textContent = solution.classList.contains('show') ? '👁️ Lösung verbergen' : '👁️ Lösung anzeigen';
+                });
+            });
+            
+            // Zeige nur leichte Aufgaben anfangs
+            filterTasksByDifficulty('easy');
+        }
+        
+        function filterTasksByDifficulty(difficulty) {
+            document.querySelectorAll('.task').forEach(task => {
+                if (difficulty === 'all' || task.classList.contains(difficulty)) {
+                    task.style.display = 'block';
+                } else {
+                    task.style.display = 'none';
+                }
+            });
+        }
+        
+        function getDifficultyLabel(difficulty) {
+            switch(difficulty) {
+                case 'easy': return '🟢 Leicht (Klasse 9)';
+                case 'medium': return '🟡 Mittel (Klasse 9/10)';
+                case 'hard': return '🔴 Schwer (Klasse 10)';
+                case 'brutal': return '💀 Brutal (Für Profis)';
+                default: return '';
+            }
+        }
+        
+        // ===== QUIZ GENERIEREN =====
+        function generateQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            
+            quizQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'quiz-question';
+                questionElement.innerHTML = `
+                    <h4>Frage ${index + 1}:</h4>
+                    <p>${q.question}</p>
+                    <div class="quiz-options" data-question="${index}">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="quiz-option" data-option="${optIndex}">
+                                ${String.fromCharCode(65 + optIndex)}) ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionElement);
+            });
+            
+            // Event Listener für Quiz-Optionen
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionIndex = this.parentElement.dataset.question;
+                    const optionIndex = parseInt(this.dataset.option);
+                    
+                    // Alle Optionen dieser Frage zurücksetzen
+                    this.parentElement.querySelectorAll('.quiz-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Ausgewählte Option markieren
+                    this.classList.add('selected');
+                    
+                    // In Quiz-Fragen-Array speichern
+                    quizQuestions[questionIndex].selected = optionIndex;
+                });
+            });
+        }
+        
+        function checkQuiz() {
+            let correctCount = 0;
+            const totalQuestions = quizQuestions.length;
+            
+            // Alle Fragen überprüfen
+            for (let i = 0; i < totalQuestions; i++) {
+                const question = document.querySelector(`.quiz-options[data-question="${i}"]`);
+                const options = question.querySelectorAll('.quiz-option');
+                
+                // Zurücksetzen
+                options.forEach(opt => {
+                    opt.classList.remove('correct', 'incorrect');
+                });
+                
+                // Richtige Antwort markieren
+                options[quizQuestions[i].correct].classList.add('correct');
+                
+                // Wenn der Benutzer eine Antwort ausgewählt hat
+                if (quizQuestions[i].selected !== undefined) {
+                    if (quizQuestions[i].selected === quizQuestions[i].correct) {
+                        correctCount++;
+                        options[quizQuestions[i].selected].classList.add('correct');
+                    } else {
+                        options[quizQuestions[i].selected].classList.add('incorrect');
+                    }
+                }
+            }
+            
+            // Ergebnis anzeigen
+            const resultElement = document.getElementById('quizResult');
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            
+            let message = '';
+            if (percentage === 100) {
+                message = `🎉 Perfekt! ${correctCount}/${totalQuestions} richtig (${percentage}%) - Du bist ein wahrer Streckungs-Profi! Du könntest das Thema schon unterrichten!`;
+                resultElement.style.color = '#0a9396';
+            } else if (percentage >= 80) {
+                message = `👍 Großartig! ${correctCount}/${totalQuestions} richtig (${percentage}%) - Du hast das Prinzip vollständig verstanden!`;
+                resultElement.style.color = '#0a9396';
+            } else if (percentage >= 70) {
+                message = `👏 Gut gemacht! ${correctCount}/${totalQuestions} richtig (${percentage}%) - Du hast das Wichtigste verstanden!`;
+                resultElement.style.color = '#ca6702';
+            } else if (percentage >= 50) {
+                message = `😐 Okay! ${correctCount}/${totalQuestions} richtig (${percentage}%) - Übe noch ein bisschen, dann wird das was!`;
+                resultElement.style.color = '#f8961e';
+            } else {
+                message = `📚 Üben! ${correctCount}/${totalQuestions} richtig (${percentage}%) - Schau dir die Theorie nochmal an und probiere die interaktiven Beispiele aus!`;
+                resultElement.style.color = '#e63946';
+            }
+            
+            resultElement.innerHTML = `<strong>${message}</strong>`;
+        }
+        
+        // ===== HELPER FUNCTIONS =====
+        function initializePage() {
+            updateFactorDescription();
+            drawFigures();
+        }
+        
+        // Initialisierung
+        initializePage();
+    </script>
+</body>
+</html>
